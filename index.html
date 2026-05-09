@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a12">
+<title>IRON STREAK — انضباط بلا حدود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fire: #ff6b00;
+  --fire-hot: #ff3300;
+  --fire-gold: #ffaa00;
+  --neon-blue: #00d4ff;
+  --neon-purple: #b026ff;
+  --bg-deep: #06060e;
+  --bg-card: rgba(255,255,255,0.04);
+  --bg-card-hover: rgba(255,255,255,0.07);
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.1);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255,255,255,0.6);
+  --text-muted: rgba(255,255,255,0.3);
+  --success: #00e676;
+  --danger: #ff1744;
+  --radius: 20px;
+  --radius-lg: 28px;
+}
+ 
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+ 
+html, body {
+  height:100%; overflow:hidden;
+  background: var(--bg-deep);
+  font-family: 'Cairo', sans-serif;
+  color: var(--text-primary);
+  font-size: 16px;
+  direction: rtl;
+}
+ 
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+#app {
+  width:100%; height:100vh;
+  display:flex; flex-direction:column;
+  position:relative; overflow:hidden;
+}
+ 
+/* Particle canvas */
+#particle-canvas {
+  position:fixed; inset:0;
+  pointer-events:none; z-index:0;
+}
+ 
+/* Ambient glow bg */
+.ambient-bg {
+  position:fixed; inset:0;
+  pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 110%, rgba(255,80,0,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 400px 300px at 80% -20%, rgba(0,212,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 800px 600px at 50% 50%, rgba(176,38,255,0.04) 0%, transparent 70%);
+}
+ 
+/* Screen flash */
+#screen-flash {
+  position:fixed; inset:0; z-index:200;
+  pointer-events:none; opacity:0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255,120,0,0.5) 0%, transparent 70%);
+}
+#screen-flash.active { animation: flashAnim 0.7s ease-out forwards; }
+@keyframes flashAnim {
+  0%{opacity:0} 15%{opacity:1} 100%{opacity:0}
+}
+ 
+/* Death overlay */
+#death-overlay {
+  position:fixed; inset:0; z-index:150;
+  background: rgba(0,0,0,0.92);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:24px; padding:32px;
+}
+#death-overlay.show { display:flex; animation: fadeIn 0.5s ease; }
+ 
+/* ══════════════════════════════════════
+   PAGES
+══════════════════════════════════════ */
+.page {
+  position:absolute; inset:0; bottom:72px;
+  overflow-y:auto; overflow-x:hidden;
+  padding:16px 16px 24px;
+  opacity:0; transform:translateY(20px);
+  pointer-events:none; transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  z-index:10;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.page::-webkit-scrollbar { display:none; }
+.page.active {
+  opacity:1; transform:translateY(0);
+  pointer-events:all;
+}
+ 
+/* ══════════════════════════════════════
+   BOTTOM NAV
+══════════════════════════════════════ */
+#bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  height:72px; z-index:50;
+  background: rgba(8,8,18,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--glass-border);
+  display:flex; align-items:center; justify-content:space-around;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+ 
+.nav-btn {
+  display:flex; flex-direction:column; align-items:center;
+  gap:4px; padding:8px 16px;
+  background:none; border:none; cursor:pointer;
+  color: var(--text-muted); transition:all 0.25s ease;
+  border-radius:16px;
+}
+.nav-btn.active { color: var(--fire); }
+.nav-btn .nav-icon { font-size:22px; transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+.nav-btn.active .nav-icon { transform:scale(1.15); }
+.nav-btn span { font-size:10px; font-weight:600; letter-spacing:0.05em; }
+ 
+/* ══════════════════════════════════════
+   GLASSMORPHISM CARD
+══════════════════════════════════════ */
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position:relative; overflow:hidden;
+}
+.glass-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 60%);
+  border-radius:inherit; pointer-events:none;
+}
+ 
+/* ══════════════════════════════════════
+   ONBOARDING
+══════════════════════════════════════ */
+#onboarding {
+  position:fixed; inset:0; z-index:300;
+  background: var(--bg-deep);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:32px; gap:0;
+}
+.ob-slide {
+  display:none; flex-direction:column; align-items:center;
+  text-align:center; gap:20px; width:100%;
+  animation: fadeSlide 0.4s ease;
+}
+.ob-slide.active { display:flex; }
+@keyframes fadeSlide { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+ 
+.ob-emoji { font-size:80px; animation:obBounce 2s ease-in-out infinite; }
+@keyframes obBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.ob-title { font-family:'Bebas Neue',sans-serif; font-size:40px; letter-spacing:0.05em;
+  background:linear-gradient(135deg,var(--fire-gold),var(--fire));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.ob-desc { color:var(--text-secondary); font-size:15px; line-height:1.7; max-width:320px; }
+.ob-dots { display:flex; gap:8px; justify-content:center; margin-top:8px; }
+.ob-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.2); transition:all 0.3s; }
+.ob-dot.active { background:var(--fire); width:24px; border-radius:4px; }
+.btn-primary {
+  background:linear-gradient(135deg,var(--fire),var(--fire-hot));
+  color:white; border:none; border-radius:16px;
+  padding:16px 40px; font-size:16px; font-weight:700;
+  font-family:'Cairo',sans-serif; cursor:pointer; width:100%; max-width:320px;
+  box-shadow:0 8px 32px rgba(255,80,0,0.4);
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+.btn-primary:active { transform:scale(0.96); }
+.btn-secondary {
+  background:transparent; color:var(--text-secondary); border:none;
+  font-size:14px; font-family:'Cairo',sans-serif; cursor:pointer; padding:8px;
+}
+ 
+/* ══════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════ */
+.home-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px; padding-top:8px;
+}
+.user-greeting { font-size:14px; color:var(--text-secondary); }
+.user-name { font-size:18px; font-weight:800; color:white; }
+.sound-btn {
+  width:40px; height:40px; border-radius:12px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; transition:all 0.2s;
+}
+ 
+/* Streak hero */
+.streak-hero {
+  display:flex; flex-direction:column; align-items:center;
+  padding:8px 0 4px; position:relative;
+}
+ 
+/* Flame canvas */
+#flame-canvas {
+  display:block; margin:0 auto;
+  filter:drop-shadow(0 0 30px rgba(255,100,0,0.5));
+}
+ 
+.streak-counter-wrap {
+  position:relative; display:flex; flex-direction:column; align-items:center;
+  margin-top:-16px;
+}
+.streak-number {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:112px; line-height:1;
+  background:linear-gradient(180deg,#fff 0%,rgba(255,200,100,0.9) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  position:relative; z-index:2;
+  will-change:transform;
+}
+.streak-number.pop { animation:numberPop 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes numberPop { 0%{transform:scale(1)} 40%{transform:scale(1.3)} 100%{transform:scale(1)} }
+ 
+.streak-unit {
+  font-size:13px; font-weight:700; letter-spacing:0.3em;
+  color:var(--fire-gold); text-transform:uppercase; margin-top:-8px;
+}
+ 
+/* Tier badge */
+.tier-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 16px; border-radius:100px; margin-top:8px;
+  font-size:12px; font-weight:700; letter-spacing:0.1em;
+  border:1px solid; transition:all 0.5s ease;
+}
+ 
+/* Combo text */
+.combo-text {
+  position:absolute; top:-50px; left:50%; transform:translateX(-50%);
+  font-family:'Bebas Neue',sans-serif; font-size:26px;
+  white-space:nowrap; pointer-events:none; opacity:0;
+  z-index:20;
+}
+.combo-text.show { animation:comboFloat 2s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes comboFloat {
+  0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(0.7)}
+  20%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1.1)}
+  60%{opacity:1;transform:translateX(-50%) translateY(-12px) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-36px) scale(0.95)}
+}
+ 
+/* XP bar */
+.xp-section { margin:12px 0; }
+.xp-header { display:flex; justify-content:space-between; margin-bottom:6px; }
+.xp-label { font-size:11px; font-weight:700; letter-spacing:0.2em; color:var(--text-muted); }
+.xp-val { font-size:12px; font-weight:700; color:var(--neon-blue); }
+.xp-track {
+  height:6px; border-radius:100px;
+  background:rgba(255,255,255,0.08); overflow:hidden;
+}
+.xp-fill {
+  height:100%; border-radius:100px;
+  background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));
+  transition:width 0.8s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 0 10px rgba(0,212,255,0.5);
+}
+ 
+/* Pet section */
+.pet-section {
+  padding:16px; display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+#pet-canvas {
+  display:block;
+  filter:drop-shadow(0 4px 20px rgba(0,212,255,0.3));
+}
+.pet-name { font-size:15px; font-weight:800; color:white; }
+.pet-mood {
+  font-size:12px; color:var(--text-secondary);
+  display:flex; align-items:center; gap:6px;
+}
+.pet-hp { display:flex; align-items:center; gap:6px; width:100%; max-width:180px; }
+.pet-hp-track { flex:1; height:5px; background:rgba(255,255,255,0.1); border-radius:100px; overflow:hidden; }
+.pet-hp-fill {
+  height:100%; border-radius:100px;
+  background:linear-gradient(90deg,#ff4444,#ff9900,#00e676);
+  transition:width 1s ease;
+}
+ 
+/* Action buttons */
+.action-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0; }
+.btn-checkin {
+  background:linear-gradient(135deg,var(--fire),var(--fire-hot));
+  border:none; border-radius:var(--radius); padding:18px 16px;
+  color:white; font-size:16px; font-weight:800;
+  font-family:'Cairo',sans-serif; cursor:pointer;
+  box-shadow:0 8px 32px rgba(255,80,0,0.35);
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative; overflow:hidden;
+}
+.btn-checkin:active { transform:scale(0.96); }
+.btn-relapse {
+  background:rgba(255,23,68,0.12); border:1px solid rgba(255,23,68,0.3);
+  border-radius:var(--radius); padding:18px 16px;
+  color:#ff6b6b; font-size:14px; font-weight:700;
+  font-family:'Cairo',sans-serif; cursor:pointer;
+  transition:all 0.2s ease;
+}
+.btn-relapse:active { transform:scale(0.96); }
+ 
+/* Quick stats row */
+.quick-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
+.qs-card {
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:16px; padding:12px 8px; text-align:center;
+}
+.qs-val { font-family:'Bebas Neue',sans-serif; font-size:26px; color:white; }
+.qs-label { font-size:10px; color:var(--text-muted); font-weight:600; letter-spacing:0.1em; }
+ 
+/* Quote card */
+.quote-card {
+  margin:8px 0; padding:16px 20px;
+  border-right:3px solid var(--fire);
+  border-radius:0 var(--radius) var(--radius) 0;
+}
+.quote-text { font-size:14px; color:var(--text-secondary); line-height:1.6; font-style:italic; }
+.quote-author { font-size:12px; color:var(--fire); font-weight:700; margin-top:6px; }
+ 
+/* ══════════════════════════════════════
+   PET PAGE
+══════════════════════════════════════ */
+.pet-page-hero {
+  display:flex; flex-direction:column; align-items:center;
+  padding:24px 0 16px; gap:12px;
+}
+#pet-canvas-big { display:block; }
+.pet-stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.pet-stat-card { padding:14px; border-radius:var(--radius); text-align:center; }
+.pet-stat-val { font-family:'Bebas Neue',sans-serif; font-size:32px; }
+.pet-stat-label { font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:0.1em; }
+ 
+.rarity-badge {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 14px;
+  border-radius:100px; font-size:12px; font-weight:800; letter-spacing:0.1em;
+}
+ 
+/* ══════════════════════════════════════
+   CALENDAR PAGE
+══════════════════════════════════════ */
+.cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.cal-nav-btn {
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:12px; padding:8px 14px; color:white;
+  font-size:16px; cursor:pointer; font-family:'Cairo',sans-serif;
+}
+.cal-title { font-size:16px; font-weight:800; }
+.cal-grid {
+  display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+}
+.cal-day-header { text-align:center; font-size:10px; font-weight:700; color:var(--text-muted); padding:4px 0; }
+.cal-day {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600; border-radius:10px;
+  cursor:default; transition:all 0.2s; position:relative;
+}
+.cal-day.success { background:rgba(255,107,0,0.25); color:var(--fire); border:1px solid rgba(255,107,0,0.3); }
+.cal-day.fail { background:rgba(255,23,68,0.15); color:#ff6b6b; border:1px solid rgba(255,23,68,0.2); }
+.cal-day.today { box-shadow:0 0 0 2px var(--fire); }
+.cal-day.other { opacity:0.3; }
+.cal-day .dot { position:absolute; bottom:2px; width:4px; height:4px; border-radius:50%; }
+.cal-day.success .dot { background:var(--fire); }
+.cal-legend { display:flex; gap:16px; justify-content:center; margin-top:12px; }
+.cal-legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); }
+.cal-legend-dot { width:10px; height:10px; border-radius:3px; }
+ 
+/* ══════════════════════════════════════
+   STATS PAGE
+══════════════════════════════════════ */
+.stats-big-num { font-family:'Bebas Neue',sans-serif; font-size:64px; color:white; line-height:1; }
+.progress-ring-wrap { display:flex; justify-content:center; margin:16px 0; }
+.stats-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+.stat-big-card { padding:18px; border-radius:var(--radius); }
+.stat-label { font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:0.1em; margin-bottom:4px; }
+.stat-value { font-family:'Bebas Neue',sans-serif; font-size:36px; }
+ 
+/* ══════════════════════════════════════
+   ACHIEVEMENTS
+══════════════════════════════════════ */
+.achievements-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ach-card {
+  padding:16px; border-radius:var(--radius);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  text-align:center; transition:all 0.3s ease;
+}
+.ach-card.locked { opacity:0.4; filter:grayscale(1); }
+.ach-icon { font-size:36px; }
+.ach-name { font-size:13px; font-weight:800; color:white; }
+.ach-desc { font-size:11px; color:var(--text-muted); }
+.ach-earned { font-size:10px; color:var(--fire); font-weight:700; }
+ 
+/* ══════════════════════════════════════
+   RELAPSE PAGE  
+══════════════════════════════════════ */
+.relapse-item {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:16px; border-radius:var(--radius); margin-bottom:10px;
+}
+.relapse-dot { width:10px; height:10px; border-radius:50%; background:var(--danger); flex-shrink:0; margin-top:4px; }
+.relapse-info { flex:1; }
+.relapse-date { font-size:12px; color:var(--text-muted); }
+.relapse-streak { font-family:'Bebas Neue',sans-serif; font-size:22px; color:white; }
+.relapse-note { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+ 
+/* ══════════════════════════════════════
+   FREEZE REWARD
+══════════════════════════════════════ */
+.freeze-card {
+  display:flex; align-items:center; gap:14px;
+  padding:16px; border-radius:var(--radius);
+  border:1px solid rgba(0,212,255,0.2); margin:8px 0;
+}
+.freeze-icon { font-size:32px; }
+.freeze-info { flex:1; }
+.freeze-title { font-size:15px; font-weight:800; color:white; }
+.freeze-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+.btn-use-freeze {
+  background:linear-gradient(135deg,#00b4d8,#0077b6);
+  border:none; border-radius:12px; padding:8px 16px;
+  color:white; font-size:13px; font-weight:700;
+  font-family:'Cairo',sans-serif; cursor:pointer;
+}
+ 
+/* ══════════════════════════════════════
+   MISC UTILS
+══════════════════════════════════════ */
+.section-title {
+  font-size:12px; font-weight:700; letter-spacing:0.25em;
+  color:var(--text-muted); text-transform:uppercase; margin:20px 0 10px;
+}
+.text-fire { color:var(--fire); }
+.text-blue { color:var(--neon-blue); }
+ 
+.countdown-wrap { display:flex; justify-content:center; gap:12px; margin:8px 0; }
+.countdown-block { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.countdown-num { font-family:'Bebas Neue',sans-serif; font-size:40px; color:white; line-height:1; }
+.countdown-sep { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--fire); align-self:flex-start; margin-top:2px; }
+.countdown-label { font-size:10px; color:var(--text-muted); font-weight:600; letter-spacing:0.1em; }
+ 
+/* Toast */
+#toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:rgba(20,20,35,0.95); backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1); border-radius:100px;
+  padding:12px 24px; font-size:14px; font-weight:700; color:white;
+  z-index:400; opacity:0; white-space:nowrap;
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+#toast.show {
+  opacity:1; transform:translateX(-50%) translateY(0);
+}
+ 
+/* Achievement unlock popup */
+#ach-popup {
+  position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-120px);
+  background:rgba(15,15,30,0.97); backdrop-filter:blur(24px);
+  border:1px solid rgba(255,170,0,0.4); border-radius:20px;
+  padding:16px 24px; z-index:500;
+  display:flex; align-items:center; gap:14px; min-width:280px;
+  box-shadow:0 8px 40px rgba(255,170,0,0.2);
+  transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+#ach-popup.show { transform:translateX(-50%) translateY(0); }
+.ach-pop-icon { font-size:36px; }
+.ach-pop-text { flex:1; }
+.ach-pop-title { font-size:11px; font-weight:700; color:var(--fire-gold); letter-spacing:0.2em; }
+.ach-pop-name { font-size:16px; font-weight:800; color:white; }
+ 
+/* Death overlay styles */
+.death-pet { font-size:80px; animation:deathWobble 0.5s ease; }
+@keyframes deathWobble {
+  0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)}
+}
+.death-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--danger); letter-spacing:0.05em; }
+.death-sub { font-size:15px; color:var(--text-secondary); text-align:center; line-height:1.6; max-width:280px; }
+.death-streak { font-family:'Bebas Neue',sans-serif; font-size:64px; color:rgba(255,255,255,0.1); }
+ 
+.page-title { font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:0.05em; color:white; padding-top:8px; }
+ 
+/* ══════════════════════════════════════
+   SCROLLBAR + MISC
+══════════════════════════════════════ */
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+ 
+.fade-up { animation:fadeUp 0.4s ease both; }
+.fade-up:nth-child(1){animation-delay:0s}
+.fade-up:nth-child(2){animation-delay:0.05s}
+.fade-up:nth-child(3){animation-delay:0.1s}
+.fade-up:nth-child(4){animation-delay:0.15s}
+.fade-up:nth-child(5){animation-delay:0.2s}
+.fade-up:nth-child(6){animation-delay:0.25s}
+ 
+/* Input */
+.note-input {
+  width:100%; background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:14px; padding:12px 16px; color:white; font-size:14px;
+  font-family:'Cairo',sans-serif; outline:none; resize:none;
+  transition:border-color 0.2s;
+}
+.note-input:focus { border-color:rgba(255,107,0,0.4); }
+.note-input::placeholder { color:var(--text-muted); }
+</style>
+</head>
+<body>
+ 
+<!-- Ambient background -->
+<div class="ambient-bg"></div>
+<canvas id="particle-canvas"></canvas>
+<div id="screen-flash"></div>
+ 
+<!-- App shell -->
+<div id="app">
+ 
+  <!-- ════════════════════════════════
+       ONBOARDING
+  ════════════════════════════════ -->
+  <div id="onboarding">
+    <div class="ob-slide active" id="ob-0">
+      <div class="ob-emoji">🔥</div>
+      <div class="ob-title">IRON STREAK</div>
+      <p class="ob-desc">ابنِ انضباطاً لا يُكسر. كل يوم تُحسَب، كل انتكاسة تُؤلم، كل إنجاز يُغيّرك.</p>
+    </div>
+    <div class="ob-slide" id="ob-1">
+      <div class="ob-emoji">🐉</div>
+      <div class="ob-title">رفيقك الأسطوري</div>
+      <p class="ob-desc">حافظ على ستريكك لتُحيي رفيقك. اتركه يموت وتبدأ من الصفر. هو جزء منك.</p>
+    </div>
+    <div class="ob-slide" id="ob-2">
+      <div class="ob-emoji">⚡</div>
+      <div class="ob-title">اكسب XP والعظمة</div>
+      <p class="ob-desc">كل تسجيل حضور = XP + شعلة أقوى + رفيق أسعد. ابنِ روتيناً لا ينكسر.</p>
+    </div>
+    <div class="ob-slide" id="ob-3">
+      <div class="ob-emoji">💪</div>
+      <div class="ob-title">ما اسمك؟</div>
+      <p class="ob-desc">سنخصّص التجربة لك</p>
+      <input type="text" class="note-input" id="ob-name" placeholder="أدخل اسمك هنا..." maxlength="20" style="text-align:center;font-size:18px;font-weight:700;max-width:320px">
+    </div>
+    <div class="ob-dots">
+      <div class="ob-dot active" id="dot-0"></div>
+      <div class="ob-dot" id="dot-1"></div>
+      <div class="ob-dot" id="dot-2"></div>
+      <div class="ob-dot" id="dot-3"></div>
+    </div>
+    <button class="btn-primary" id="ob-next" onclick="obNext()">التالي ←</button>
+    <button class="btn-secondary" onclick="obSkip()">تخطّى</button>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       DEATH OVERLAY
+  ════════════════════════════════ -->
+  <div id="death-overlay">
+    <div class="death-pet" id="death-pet-emoji">💀</div>
+    <div class="death-title">انتكاسة!</div>
+    <div class="death-streak" id="death-prev-streak">0</div>
+    <p class="death-sub" id="death-msg">لا بأس. كل إنسان ينكسر. المهم أن تقوم. <br>ابنِ ستريك 10 أيام لتُعيد رفيقك.</p>
+    <button class="btn-primary" style="margin-top:8px" onclick="closeDeath()">أنا مستعد للعودة 💪</button>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       TOAST & ACH POPUP
+  ════════════════════════════════ -->
+  <div id="toast"></div>
+  <div id="ach-popup">
+    <div class="ach-pop-icon" id="ach-pop-icon">🏆</div>
+    <div class="ach-pop-text">
+      <div class="ach-pop-title">🎉 إنجاز جديد!</div>
+      <div class="ach-pop-name" id="ach-pop-name">المبتدئ</div>
+    </div>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       PAGE: HOME
+  ════════════════════════════════ -->
+  <div class="page active" id="page-home">
+    <!-- Header -->
+    <div class="home-header fade-up">
+      <div>
+        <div class="user-greeting">مرحباً،</div>
+        <div class="user-name" id="display-name">المحارب</div>
+      </div>
+      <button class="sound-btn" onclick="toggleSound()" id="sound-btn">🔊</button>
+    </div>
+ 
+    <!-- Streak Hero -->
+    <div class="streak-hero glass-card fade-up" style="padding:16px 16px 8px">
+      <canvas id="flame-canvas" width="160" height="140"></canvas>
+      <div class="streak-counter-wrap">
+        <div style="position:relative">
+          <div class="streak-number" id="streak-number">0</div>
+          <div class="combo-text text-fire" id="combo-text"></div>
+        </div>
+        <div class="streak-unit">يوم متواصل</div>
+        <div class="tier-badge" id="tier-badge">🌱 مبتدئ</div>
+      </div>
+ 
+      <!-- XP -->
+      <div class="xp-section" style="width:100%;margin-top:12px">
+        <div class="xp-header">
+          <span class="xp-label">XP المستوى <span id="xp-level">1</span></span>
+          <span class="xp-val"><span id="xp-current">0</span> / <span id="xp-next">100</span></span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+ 
+    <!-- Pet Mini -->
+    <div class="glass-card fade-up" style="margin-top:10px">
+      <div class="pet-section" style="padding:8px">
+        <canvas id="pet-canvas" width="100" height="100"></canvas>
+        <div class="pet-name" id="pet-name-home">—</div>
+        <div class="pet-mood" id="pet-mood-home">🔒 اجمع 10 أيام لفتح رفيقك</div>
+        <div class="pet-hp" id="pet-hp-wrap">
+          <span style="font-size:11px;color:var(--text-muted)">HP</span>
+          <div class="pet-hp-track"><div class="pet-hp-fill" id="pet-hp-fill" style="width:100%"></div></div>
+          <span style="font-size:11px;color:var(--text-muted)" id="pet-hp-val">100</span>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Countdown -->
+    <div class="glass-card fade-up" style="margin-top:10px;padding:16px">
+      <div class="section-title" style="margin:0 0 12px">⏰ حتى منتصف الليل</div>
+      <div class="countdown-wrap">
+        <div class="countdown-block">
+          <div class="countdown-num" id="cd-h">00</div>
+          <div class="countdown-label">ساعة</div>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-block">
+          <div class="countdown-num" id="cd-m">00</div>
+          <div class="countdown-label">دقيقة</div>
+        </div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-block">
+          <div class="countdown-num" id="cd-s">00</div>
+          <div class="countdown-label">ثانية</div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Actions -->
+    <div class="action-row fade-up" style="margin-top:10px">
+      <button class="btn-checkin" id="checkin-btn" onclick="doCheckIn()">
+        ✅ سجّل حضورك اليوم
+      </button>
+      <button class="btn-relapse" onclick="confirmRelapse()">
+        💔 انتكاسة
+      </button>
+    </div>
+ 
+    <!-- Quick stats -->
+    <div class="quick-stats fade-up">
+      <div class="qs-card">
+        <div class="qs-val" id="qs-total">0</div>
+        <div class="qs-label">إجمالي الأيام</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-val" id="qs-best">0</div>
+        <div class="qs-label">أفضل ستريك</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-val" id="qs-relapses">0</div>
+        <div class="qs-label">الانتكاسات</div>
+      </div>
+    </div>
+ 
+    <!-- Quote -->
+    <div class="glass-card quote-card fade-up">
+      <div class="quote-text" id="quote-text">"الانضباط هو الجسر بين الأهداف والإنجاز"</div>
+      <div class="quote-author" id="quote-author">— جيم رون</div>
+    </div>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       PAGE: PET
+  ════════════════════════════════ -->
+  <div class="page" id="page-pet">
+    <div class="page-title fade-up">رفيقك الأسطوري</div>
+ 
+    <div class="glass-card pet-page-hero fade-up">
+      <canvas id="pet-canvas-big" width="200" height="200"></canvas>
+      <div class="rarity-badge" id="rarity-badge">🔒 مقفل</div>
+      <div class="pet-name" id="pet-name-big" style="font-size:22px">???</div>
+      <div class="pet-mood" id="pet-mood-big">اجمع 10 أيام لتُحيي رفيقك</div>
+    </div>
+ 
+    <div class="pet-stats-grid fade-up">
+      <div class="glass-card pet-stat-card">
+        <div class="pet-stat-val text-fire" id="pet-level">—</div>
+        <div class="pet-stat-label">مستوى الرفيق</div>
+      </div>
+      <div class="glass-card pet-stat-card">
+        <div class="pet-stat-val text-blue" id="pet-xp-disp">0 XP</div>
+        <div class="pet-stat-label">النقاط المجموعة</div>
+      </div>
+    </div>
+ 
+    <div class="section-title fade-up">📜 قصة رفيقك</div>
+    <div class="glass-card fade-up">
+      <p id="pet-story" style="font-size:14px;color:var(--text-secondary);line-height:1.8">
+        لا تزال صفحته فارغة... ابنِ ستريكاً لتكشف قصته الأسطورية.
+      </p>
+    </div>
+ 
+    <div class="section-title fade-up">🔓 الأنواع المتاحة</div>
+    <div id="pet-gallery" class="fade-up" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       PAGE: CALENDAR
+  ════════════════════════════════ -->
+  <div class="page" id="page-calendar">
+    <div class="page-title fade-up">التقويم</div>
+    <div class="glass-card fade-up">
+      <div class="cal-header">
+        <button class="cal-nav-btn" onclick="calNav(-1)">←</button>
+        <div class="cal-title" id="cal-title">—</div>
+        <button class="cal-nav-btn" onclick="calNav(1)">→</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend" style="margin-top:16px">
+        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(255,107,0,0.4)"></div>نجاح</div>
+        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(255,23,68,0.3)"></div>انتكاسة</div>
+        <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(255,255,255,0.1)"></div>لم يُسجَّل</div>
+      </div>
+    </div>
+ 
+    <div class="section-title fade-up">📊 هذا الشهر</div>
+    <div class="stats-row fade-up">
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">أيام النجاح</div>
+        <div class="stat-value text-fire" id="month-success">0</div>
+      </div>
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">معدل النجاح</div>
+        <div class="stat-value text-blue" id="month-rate">0%</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       PAGE: STATS & ACHIEVEMENTS
+  ════════════════════════════════ -->
+  <div class="page" id="page-stats">
+    <div class="page-title fade-up">الإحصائيات</div>
+ 
+    <!-- Progress ring -->
+    <div class="glass-card fade-up" style="text-align:center;padding:24px">
+      <div class="section-title" style="margin:0 0 12px">هدف الشهر (30 يوم)</div>
+      <svg width="140" height="140" viewBox="0 0 140 140" style="display:block;margin:0 auto">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
+        <circle cx="70" cy="70" r="58" fill="none" stroke="url(#ringGrad)" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="364.4" id="ring-circle"
+          stroke-dashoffset="364.4" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1s ease"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff6b00"/>
+            <stop offset="100%" stop-color="#ff3300"/>
+          </linearGradient>
+        </defs>
+        <text x="70" y="65" text-anchor="middle" fill="white" font-family="'Bebas Neue'" font-size="28" id="ring-pct">0%</text>
+        <text x="70" y="82" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-family="'Cairo'" font-size="10">من 30 يوم</text>
+      </svg>
+    </div>
+ 
+    <div class="stats-row fade-up">
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">أطول ستريك</div>
+        <div class="stat-value text-fire" id="stat-best">0</div>
+      </div>
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">إجمالي أيام</div>
+        <div class="stat-value text-blue" id="stat-total">0</div>
+      </div>
+    </div>
+    <div class="stats-row fade-up">
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">إجمالي XP</div>
+        <div class="stat-value" style="color:var(--fire-gold)" id="stat-xp">0</div>
+      </div>
+      <div class="glass-card stat-big-card">
+        <div class="stat-label">الانتكاسات</div>
+        <div class="stat-value" style="color:var(--danger)" id="stat-relapses">0</div>
+      </div>
+    </div>
+ 
+    <!-- Achievements -->
+    <div class="section-title fade-up">🏆 الإنجازات</div>
+    <div class="achievements-grid fade-up" id="ach-grid"></div>
+ 
+    <!-- Freeze -->
+    <div class="section-title fade-up">❄️ تجميد الستريك</div>
+    <div class="glass-card fade-up">
+      <div class="freeze-card" style="border:none;padding:0">
+        <div class="freeze-icon">🧊</div>
+        <div class="freeze-info">
+          <div class="freeze-title">تجميد الستريك</div>
+          <div class="freeze-desc">استخدمه مرة واحدة لحماية ستريكك. متاح لديك: <span id="freeze-count">0</span></div>
+        </div>
+        <button class="btn-use-freeze" onclick="useFreeze()">استخدم</button>
+      </div>
+    </div>
+ 
+    <!-- Relapse history -->
+    <div class="section-title fade-up">📉 تاريخ الانتكاسات</div>
+    <div id="relapse-list" class="fade-up"></div>
+  </div>
+ 
+  <!-- ════════════════════════════════
+       BOTTOM NAV
+  ════════════════════════════════ -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="navigate('home')">
+      <span class="nav-icon">🔥</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-btn" id="nav-pet" onclick="navigate('pet')">
+      <span class="nav-icon">🐾</span>
+      <span>الرفيق</span>
+    </button>
+    <button class="nav-btn" id="nav-calendar" onclick="navigate('calendar')">
+      <span class="nav-icon">📅</span>
+      <span>التقويم</span>
+    </button>
+    <button class="nav-btn" id="nav-stats" onclick="navigate('stats')">
+      <span class="nav-icon">🏆</span>
+      <span>الإنجازات</span>
+    </button>
+  </nav>
+</div>
+ 
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATA & STATE
+══════════════════════════════════════════════════════════ */
+const QUOTES = [
+  {text:"الانضباط هو الجسر بين الأهداف والإنجاز", author:"جيم رون"},
+  {text:"لا تنتظر الدافع. ابدأ، والدافع سيأتي", author:"مجهول"},
+  {text:"الألم مؤقت. الفخر دائم", author:"لانس أرمسترونج"},
+  {text:"كن صارماً مع نفسك والحياة ستكون لطيفة معك", author:"بوذا"},
+  {text:"العظمة ليست هبة، إنها نتيجة عمل دؤوب", author:"ويل سميث"},
+  {text:"الفرق بين الجيد والعظيم هو التفاصيل", author:"مجهول"},
+  {text:"من تحكّم في نفسه تحكّم في العالم", author:"مجهول"},
+  {text:"لا يوجد طريق مختصر للمكان يستحق الوصول إليه", author:"بيفرلي سيلز"},
+];
+ 
+const COMBO_MSGS = ["هيا بنا 🔥","انضباط +1","ستريك وحشي","أنت محقق","وحش! اطلع","لا تتوقف","LET'S GO","مقاتل أصيل","أسطوري 🏆","الطريق صعب لكن أنت أصعب"];
+ 
+const ACHIEVEMENTS = [
+  {id:'d3', icon:'🌱', name:'البداية', desc:'3 أيام متواصلة', days:3},
+  {id:'d7', icon:'⚡', name:'الأسبوع الأول', desc:'7 أيام متواصلة', days:7},
+  {id:'d14', icon:'💪', name:'مقاتل', desc:'14 يوماً متواصلاً', days:14},
+  {id:'d30', icon:'🔥', name:'المحارب', desc:'30 يوماً متواصلاً', days:30},
+  {id:'d60', icon:'⚔️', name:'الأسطورة', desc:'60 يوماً متواصلاً', days:60},
+  {id:'d90', icon:'👑', name:'الملك', desc:'90 يوماً متواصلاً', days:90},
+  {id:'d180', icon:'💎', name:'الماس', desc:'180 يوماً متواصلاً', days:180},
+  {id:'d365', icon:'🌟', name:'العظيم', desc:'365 يوماً متواصلاً', days:365},
+];
+ 
+const PETS = [
+  {id:'dragon', name:'التنّين الناري', emoji:'🐉', rarity:'أسطوري', rarityColor:'#ff6b00', story:'وُلد من رماد أيامك الصعبة. كلما قوّيت ستريكك، كبُر جناحاه وازداد لهيبه.', unlockDays:10},
+  {id:'wolf', name:'الذئب الكوني', emoji:'🐺', rarity:'نادر', rarityColor:'#00d4ff', story:'يصطاد في الظلام ولا يعرف الكلل. رفيقك في المسيرة الطويلة.', unlockDays:30},
+  {id:'phoenix', name:'طائر الفينيق', emoji:'🦅', rarity:'ملكي', rarityColor:'#b026ff', story:'يموت ليولد من جديد. مثلك تماماً.', unlockDays:90},
+  {id:'lion', name:'الأسد الأسطوري', emoji:'🦁', rarity:'خرافي', rarityColor:'#ffaa00', story:'ملك الغابة لا يتوقف أبداً. لا يهتم بمن يشاهد.', unlockDays:365},
+];
+ 
+const TIERS = [
+  {min:0,   max:2,   label:'🌱 مبتدئ',     color:'#4caf50', glow:'rgba(76,175,80,0.3)'},
+  {min:3,   max:6,   label:'⚡ ناشئ',      color:'#00d4ff', glow:'rgba(0,212,255,0.3)'},
+  {min:7,   max:13,  label:'🔥 نشيط',      color:'#ff9800', glow:'rgba(255,152,0,0.4)'},
+  {min:14,  max:29,  label:'💪 محارب',     color:'#ff6b00', glow:'rgba(255,107,0,0.5)'},
+  {min:30,  max:59,  label:'⚔️ مقاتل',     color:'#ff4400', glow:'rgba(255,68,0,0.5)'},
+  {min:60,  max:89,  label:'👑 أسطوري',    color:'#b026ff', glow:'rgba(176,38,255,0.5)'},
+  {min:90,  max:179, label:'💎 الماس',     color:'#00e5ff', glow:'rgba(0,229,255,0.6)'},
+  {min:180, max:364, label:'🌟 خارق',      color:'#ffaa00', glow:'rgba(255,170,0,0.6)'},
+  {min:365, max:9999,label:'🏆 العظيم',    color:'#ff3300', glow:'rgba(255,51,0,0.8)'},
+];
+ 
+/* ══════════════════════════════════════════════════════════
+   STORAGE
+══════════════════════════════════════════════════════════ */
+function load() {
+  try { return JSON.parse(localStorage.getItem('ironstreak') || '{}'); } catch(e){ return {}; }
+}
+function save(d) { try { localStorage.setItem('ironstreak',JSON.stringify(d)); } catch(e){} }
+ 
+let STATE = Object.assign({
+  name:'المحارب', streak:0, bestStreak:0, totalDays:0,
+  xp:0, level:1, relapses:[], checkIns:{}, freezes:1,
+  petId:null, petLevel:0, petXP:0, petHp:100,
+  achievements:[], onboardingDone:false, soundOn:true,
+  lastCheckIn:null, calMonth: new Date().getMonth(), calYear: new Date().getFullYear(),
+  freezeUsed:false,
+}, load());
+ 
+/* ══════════════════════════════════════════════════════════
+   XP SYSTEM
+══════════════════════════════════════════════════════════ */
+function xpForLevel(l){ return 100 + (l-1)*50; }
+function addXP(amount){
+  STATE.xp += amount;
+  STATE.petXP += amount;
+  let needed = xpForLevel(STATE.level);
+  while(STATE.xp >= needed){ STATE.xp -= needed; STATE.level++; needed = xpForLevel(STATE.level); }
+  // Pet level
+  let pNeeded = xpForLevel(STATE.petLevel||1);
+  while(STATE.petXP >= pNeeded){ STATE.petXP -= pNeeded; STATE.petLevel = (STATE.petLevel||1)+1; pNeeded = xpForLevel(STATE.petLevel); }
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   ONBOARDING
+══════════════════════════════════════════════════════════ */
+let obStep = 0;
+function obNext(){
+  if(obStep === 3){
+    const n = document.getElementById('ob-name').value.trim();
+    if(n) STATE.name = n;
+    finishOnboarding(); return;
+  }
+  obStep++;
+  document.querySelectorAll('.ob-slide').forEach((s,i)=>{ s.classList.toggle('active',i===obStep); });
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>{ d.classList.toggle('active',i===obStep); });
+  if(obStep===3) document.getElementById('ob-next').textContent = 'ابدأ الرحلة 🔥';
+}
+function obSkip(){ finishOnboarding(); }
+function finishOnboarding(){
+  STATE.onboardingDone = true;
+  save(STATE);
+  document.getElementById('onboarding').style.display='none';
+  updateAll();
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════ */
+let currentPage = 'home';
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  currentPage = page;
+  if(page==='calendar') renderCalendar();
+  if(page==='stats') renderStats();
+  if(page==='pet') renderPetPage();
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   CHECK-IN & RELAPSE
+══════════════════════════════════════════════════════════ */
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+ 
+function doCheckIn(){
+  const k = todayKey();
+  if(STATE.checkIns[k]){ showToast('✅ سجّلت حضورك اليوم فعلاً!'); return; }
+  STATE.checkIns[k] = 'success';
+  STATE.lastCheckIn = k;
+  STATE.streak++;
+  STATE.totalDays++;
+  if(STATE.streak > STATE.bestStreak) STATE.bestStreak = STATE.streak;
+ 
+  // XP: base + streak bonus
+  const xpGain = 10 + Math.floor(STATE.streak * 1.5);
+  addXP(xpGain);
+ 
+  // Pet
+  if(!STATE.petId && STATE.streak >= 10) unlockRandomPet();
+  if(STATE.petId){ STATE.petHp = Math.min(100, (STATE.petHp||0)+10); }
+ 
+  // Freeze reward every 7 days
+  if(STATE.streak % 7 === 0) { STATE.freezes = (STATE.freezes||0)+1; showToast(`❄️ حصلت على تجميد ستريك!`); }
+ 
+  // Achievements
+  checkAchievements();
+ 
+  save(STATE);
+  flashScreen();
+  triggerStreakAnim(xpGain);
+  updateAll();
+}
+ 
+function confirmRelapse(){
+  if(!STATE.checkIns[todayKey()] && STATE.streak===0){showToast('لم تبدأ بعد!'); return;}
+  if(confirm('هل أنت متأكد؟ ستخسر ستريكك 💔')){
+    doRelapse('يدوي');
+  }
+}
+ 
+// Called when user presses Arabic relapse phrase in chat context or manually
+function doRelapse(note){
+  const k = todayKey();
+  STATE.checkIns[k] = 'fail';
+  // Record
+  STATE.relapses.push({ date:new Date().toISOString(), prevStreak:STATE.streak, note:note||'—' });
+  // Kill pet
+  const prevStreak = STATE.streak;
+  const prevPet = STATE.petId;
+  STATE.petId = null; STATE.petHp = 0; STATE.petLevel = 0; STATE.petXP = 0;
+  STATE.streak = 0; STATE.freezeUsed = false;
+  save(STATE);
+  updateAll();
+  // Show death overlay
+  document.getElementById('death-prev-streak').textContent = prevStreak + ' يوم';
+  document.getElementById('death-pet-emoji').textContent = prevPet ? getPetById(prevPet)?.emoji||'💀' : '💀';
+  document.getElementById('death-overlay').classList.add('show');
+  playSound('relapse');
+}
+ 
+function closeDeath(){ document.getElementById('death-overlay').classList.remove('show'); }
+ 
+function getPetById(id){ return PETS.find(p=>p.id===id); }
+ 
+/* ══════════════════════════════════════════════════════════
+   PET SYSTEM
+══════════════════════════════════════════════════════════ */
+function unlockRandomPet(){
+  const available = PETS.filter(p => STATE.streak >= p.unlockDays);
+  if(!available.length) return;
+  const pet = available[Math.floor(Math.random()*available.length)];
+  STATE.petId = pet.id;
+  STATE.petHp = 100;
+  STATE.petLevel = 1;
+  showToast(`🎉 فتحت رفيقاً جديداً: ${pet.name}!`);
+  unlockAch('pet1');
+}
+ 
+function useFreeze(){
+  if((STATE.freezes||0) < 1){ showToast('لا تملك تجميدات متبقية!'); return; }
+  if(STATE.freezeUsed){ showToast('استخدمت التجميد بالفعل اليوم!'); return; }
+  const k = todayKey();
+  STATE.checkIns[k] = 'success';
+  STATE.lastCheckIn = k;
+  STATE.freezes--;
+  STATE.freezeUsed = true;
+  save(STATE);
+  updateAll();
+  showToast('❄️ تم تجميد ستريكك لهذا اليوم!');
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   ACHIEVEMENTS
+══════════════════════════════════════════════════════════ */
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(!STATE.achievements.includes(a.id) && STATE.streak >= a.days){
+      STATE.achievements.push(a.id);
+      showAchPopup(a);
+    }
+  });
+}
+function unlockAch(id){ if(!STATE.achievements.includes(id)) STATE.achievements.push(id); }
+ 
+function showAchPopup(a){
+  document.getElementById('ach-pop-icon').textContent = a.icon;
+  document.getElementById('ach-pop-name').textContent = a.name;
+  const pop = document.getElementById('ach-popup');
+  pop.classList.add('show');
+  setTimeout(()=>pop.classList.remove('show'), 3500);
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   SOUND
+══════════════════════════════════════════════════════════ */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playSound(type){
+  if(!STATE.soundOn) return;
+  try{
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if(type==='checkin'){
+      osc.type='sine';
+      osc.frequency.setValueAtTime(440,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+0.1);
+      osc.frequency.exponentialRampToValueAtTime(1320,ctx.currentTime+0.2);
+      gain.gain.setValueAtTime(0.3,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+      osc.start(); osc.stop(ctx.currentTime+0.4);
+    } else if(type==='relapse'){
+      osc.type='sawtooth';
+      osc.frequency.setValueAtTime(220,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(80,ctx.currentTime+0.5);
+      gain.gain.setValueAtTime(0.2,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+      osc.start(); osc.stop(ctx.currentTime+0.5);
+    } else {
+      osc.type='sine'; osc.frequency.value=660;
+      gain.gain.setValueAtTime(0.2,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);
+      osc.start(); osc.stop(ctx.currentTime+0.25);
+    }
+  }catch(e){}
+}
+function toggleSound(){
+  STATE.soundOn = !STATE.soundOn;
+  document.getElementById('sound-btn').textContent = STATE.soundOn ? '🔊' : '🔇';
+  save(STATE);
+  showToast(STATE.soundOn ? '🔊 الصوت مفعّل':'🔇 الصوت مكتوم');
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════════════════ */
+function flashScreen(){
+  const f = document.getElementById('screen-flash');
+  f.classList.remove('active');
+  void f.offsetWidth;
+  f.classList.add('active');
+}
+ 
+function triggerStreakAnim(xpGain){
+  // Number pop
+  const num = document.getElementById('streak-number');
+  num.classList.remove('pop');
+  void num.offsetWidth;
+  num.classList.add('pop');
+  // Combo text
+  const combo = document.getElementById('combo-text');
+  combo.textContent = COMBO_MSGS[Math.floor(Math.random()*COMBO_MSGS.length)];
+  combo.style.background = 'linear-gradient(135deg,#ff6b00,#ffaa00)';
+  combo.style.webkitBackgroundClip = 'text';
+  combo.style.webkitTextFillColor = 'transparent';
+  combo.classList.remove('show');
+  void combo.offsetWidth;
+  combo.classList.add('show');
+  // Vibrate
+  if(navigator.vibrate) navigator.vibrate([50,30,80,30,50]);
+  // Sound
+  playSound('checkin');
+  // Spawn particles
+  spawnFireworks();
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),2500);
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   FLAME CANVAS
+══════════════════════════════════════════════════════════ */
+const flameCanvas = document.getElementById('flame-canvas');
+const flameCtx = flameCanvas.getContext('2d');
+let flameT = 0;
+let flameParticles = [];
+ 
+function getFlameIntensity(){
+  if(STATE.streak >= 365) return 5;
+  if(STATE.streak >= 90) return 4;
+  if(STATE.streak >= 30) return 3;
+  if(STATE.streak >= 7) return 2;
+  if(STATE.streak >= 1) return 1;
+  return 0;
+}
+ 
+function drawFlame(){
+  const cv = flameCanvas;
+  const ctx = flameCtx;
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  if(STATE.streak < 1) return;
+ 
+  flameT += 0.04;
+  const intensity = getFlameIntensity();
+  const scale = 0.5 + intensity*0.2;
+  const cx = W/2, cy = H*0.85;
+ 
+  // Draw multiple flame layers
+  for(let layer=0; layer<intensity+1; layer++){
+    const t = flameT + layer*0.5;
+    const h = (50+intensity*15)*scale;
+    const w = (20+intensity*8)*scale;
+    const wobble = Math.sin(t*1.5)*8*scale;
+    const wobble2 = Math.cos(t*2)*5*scale;
+ 
+    ctx.save();
+    ctx.translate(cx+wobble, cy);
+ 
+    const grad = ctx.createRadialGradient(0,-h*0.3,0, 0,0,h);
+    if(intensity>=4){
+      grad.addColorStop(0,'rgba(255,255,200,0.95)');
+      grad.addColorStop(0.3,'rgba(255,180,0,0.8)');
+      grad.addColorStop(0.6,'rgba(255,60,0,0.6)');
+      grad.addColorStop(1,'rgba(255,0,0,0)');
+    } else if(intensity>=2){
+      grad.addColorStop(0,'rgba(255,240,150,0.9)');
+      grad.addColorStop(0.4,'rgba(255,120,0,0.7)');
+      grad.addColorStop(1,'rgba(255,50,0,0)');
+    } else {
+      grad.addColorStop(0,'rgba(255,200,100,0.8)');
+      grad.addColorStop(0.5,'rgba(255,80,0,0.5)');
+      grad.addColorStop(1,'rgba(255,30,0,0)');
+    }
+ 
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(
+      w+wobble2, -h*0.3,
+      w*0.7+wobble, -h*0.7,
+      0, -h
+    );
+    ctx.bezierCurveTo(
+      -w*0.7+wobble, -h*0.7,
+      -w+wobble2, -h*0.3,
+      0, 0
+    );
+    ctx.fill();
+    ctx.restore();
+  }
+ 
+  // Embers
+  if(intensity>=2){
+    if(Math.random()<0.3){
+      flameParticles.push({
+        x:cx+(Math.random()-0.5)*30,
+        y:cy-20,
+        vx:(Math.random()-0.5)*1.5,
+        vy:-(Math.random()*2+1),
+        life:1, size:Math.random()*3+1,
+        color: intensity>=4 ? `hsl(${Math.random()*60+20},100%,${60+Math.random()*30}%)` : `hsl(${Math.random()*30+10},100%,60%)`
+      });
+    }
+    flameParticles = flameParticles.filter(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.life-=0.03; p.vy-=0.03;
+      if(p.life<=0) return false;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    });
+  }
+ 
+  // Legendary aura rings
+  if(intensity>=4){
+    for(let i=0;i<3;i++){
+      const prog = ((flameT*0.5 + i/3) % 1);
+      const r = 20+prog*50;
+      ctx.save();
+      ctx.globalAlpha = (1-prog)*0.4;
+      ctx.strokeStyle = '#ff6b00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx,cy-30,r,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   PET CANVAS
+══════════════════════════════════════════════════════════ */
+let petT = 0;
+function drawPet(canvasId, big){
+  const cv = document.getElementById(canvasId);
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  petT += 0.04;
+ 
+  const pet = STATE.petId ? getPetById(STATE.petId) : null;
+  const hp = STATE.petHp || 0;
+  const size = big ? 80 : 36;
+  const cx = W/2, cy = H/2;
+ 
+  if(!pet){
+    // Locked egg
+    const bounce = Math.sin(petT)*4;
+    ctx.save();
+    ctx.translate(cx, cy+bounce);
+    ctx.font = `${size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.4;
+    ctx.fillText('🥚', 0, 0);
+    ctx.restore();
+    return;
+  }
+ 
+  const alive = hp > 0;
+  const bounce = alive ? Math.sin(petT*1.2)*5 : 0;
+  const tilt = alive ? Math.sin(petT*0.7)*3 : 10;
+ 
+  // Glow for healthy pet
+  if(alive && hp > 50){
+    const r = size*0.8;
+    const grd = ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    grd.addColorStop(0,'rgba(0,212,255,0.15)');
+    grd.addColorStop(1,'transparent');
+    ctx.fillStyle=grd; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  }
+ 
+  ctx.save();
+  ctx.translate(cx, cy+bounce);
+  ctx.rotate(tilt*Math.PI/180);
+  if(!alive) ctx.globalAlpha=0.3;
+  ctx.font = `${size}px serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(pet.emoji,0,0);
+ 
+  // Level badge
+  if(alive && big){
+    ctx.globalAlpha=1;
+    ctx.font='bold 14px Cairo,sans-serif';
+    ctx.fillStyle='#ffaa00';
+    ctx.textAlign='center';
+    ctx.fillText(`Lv.${STATE.petLevel||1}`,0,size*0.7);
+  }
+  ctx.restore();
+ 
+  // Floating hearts when happy
+  if(alive && hp > 70 && big){
+    const hT = petT*2;
+    for(let i=0;i<3;i++){
+      const hx = cx + Math.sin(hT+i*2.1)*30;
+      const hy = cy - 20 - ((hT*30 + i*40)%60);
+      const ha = 1-((hT*30+i*40)%60)/60;
+      ctx.save();
+      ctx.globalAlpha = ha*0.8;
+      ctx.font='16px serif';
+      ctx.textAlign='center';
+      ctx.fillText('💙',hx,hy);
+      ctx.restore();
+    }
+  }
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   PARTICLE BACKGROUND
+══════════════════════════════════════════════════════════ */
+const bgCanvas = document.getElementById('particle-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let bgParticles = [];
+ 
+function initBgParticles(){
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+  bgParticles = [];
+  for(let i=0;i<40;i++){
+    bgParticles.push({
+      x:Math.random()*bgCanvas.width,
+      y:Math.random()*bgCanvas.height,
+      vx:(Math.random()-0.5)*0.3,
+      vy:-(Math.random()*0.5+0.1),
+      size:Math.random()*2+0.5,
+      opacity:Math.random()*0.4+0.1,
+      color:Math.random()<0.5?'#ff6b00':'#00d4ff',
+    });
+  }
+}
+ 
+function drawBgParticles(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  bgParticles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.y<-10) p.y=bgCanvas.height+10;
+    if(p.x<-10) p.x=bgCanvas.width+10;
+    if(p.x>bgCanvas.width+10) p.x=-10;
+    bgCtx.save();
+    bgCtx.globalAlpha=p.opacity;
+    bgCtx.fillStyle=p.color;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    bgCtx.fill();
+    bgCtx.restore();
+  });
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   FIREWORK PARTICLES
+══════════════════════════════════════════════════════════ */
+let fwParticles = [];
+function spawnFireworks(){
+  const cx = window.innerWidth/2, cy = window.innerHeight*0.3;
+  for(let i=0;i<40;i++){
+    const angle = (Math.PI*2/40)*i;
+    const speed = 2+Math.random()*4;
+    fwParticles.push({
+      x:cx, y:cy,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:1, size:Math.random()*4+2,
+      color:`hsl(${Math.random()*60+10},100%,${50+Math.random()*30}%)`,
+    });
+  }
+}
+function drawFireworks(){
+  fwParticles = fwParticles.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.1; p.life-=0.025;
+    if(p.life<=0) return false;
+    bgCtx.save();
+    bgCtx.globalAlpha=p.life;
+    bgCtx.fillStyle=p.color;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+    bgCtx.fill();
+    bgCtx.restore();
+    return true;
+  });
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   RENDER LOOP
+══════════════════════════════════════════════════════════ */
+function renderLoop(){
+  drawFlame();
+  drawBgParticles();
+  drawFireworks();
+  drawPet('pet-canvas', false);
+  if(currentPage==='pet') drawPet('pet-canvas-big', true);
+  requestAnimationFrame(renderLoop);
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   UPDATE UI
+══════════════════════════════════════════════════════════ */
+function updateAll(){
+  // Name
+  document.getElementById('display-name').textContent = STATE.name || 'المحارب';
+  // Streak number
+  document.getElementById('streak-number').textContent = STATE.streak;
+  // Sound
+  document.getElementById('sound-btn').textContent = STATE.soundOn?'🔊':'🔇';
+ 
+  // Tier badge
+  const tier = TIERS.find(t=>STATE.streak>=t.min && STATE.streak<=t.max)||TIERS[0];
+  const badge = document.getElementById('tier-badge');
+  badge.textContent = tier.label;
+  badge.style.color = tier.color;
+  badge.style.borderColor = tier.color;
+  badge.style.boxShadow = `0 0 20px ${tier.glow}`;
+ 
+  // XP bar
+  const xpNeeded = xpForLevel(STATE.level);
+  document.getElementById('xp-level').textContent = STATE.level;
+  document.getElementById('xp-current').textContent = STATE.xp;
+  document.getElementById('xp-next').textContent = xpNeeded;
+  document.getElementById('xp-fill').style.width = (STATE.xp/xpNeeded*100)+'%';
+ 
+  // Pet home
+  const pet = STATE.petId ? getPetById(STATE.petId) : null;
+  document.getElementById('pet-name-home').textContent = pet ? pet.name : '???';
+  document.getElementById('pet-mood-home').textContent = pet
+    ? (STATE.petHp>70?'😄 سعيد وبصحة جيدة':STATE.petHp>30?'😐 يحتاج رعايتك':'😰 يحتضر! سجّل حضورك')
+    : (STATE.streak>=10 ? '🎁 جاهز للظهور!' : `🔒 ${10-STATE.streak} أيام أخرى`);
+  document.getElementById('pet-hp-fill').style.width = (STATE.petHp||0)+'%';
+  document.getElementById('pet-hp-val').textContent = Math.round(STATE.petHp||0);
+ 
+  // Check-in button
+  const k = todayKey();
+  const already = STATE.checkIns[k] === 'success';
+  const btn = document.getElementById('checkin-btn');
+  btn.textContent = already ? '✅ تم التسجيل اليوم 🔥' : '✅ سجّل حضورك اليوم';
+  btn.style.opacity = already ? '0.6' : '1';
+ 
+  // Quick stats
+  document.getElementById('qs-total').textContent = STATE.totalDays;
+  document.getElementById('qs-best').textContent = STATE.bestStreak;
+  document.getElementById('qs-relapses').textContent = STATE.relapses.length;
+ 
+  // Quote
+  const q = QUOTES[Math.floor((STATE.totalDays||0) % QUOTES.length)];
+  document.getElementById('quote-text').textContent = `"${q.text}"`;
+  document.getElementById('quote-author').textContent = `— ${q.author}`;
+}
+ 
+function renderPetPage(){
+  const pet = STATE.petId ? getPetById(STATE.petId) : null;
+  document.getElementById('pet-name-big').textContent = pet ? pet.name : '???';
+  document.getElementById('pet-mood-big').textContent = pet
+    ? (STATE.petHp>70?'😄 بصحة ممتازة':STATE.petHp>30?'😐 يحتاج رعايتك':'😰 يحتضر!')
+    : (STATE.streak>=10?'🎁 سيظهر قريباً!':`🔒 ${10-STATE.streak} أيام متبقية`);
+ 
+  const rb = document.getElementById('rarity-badge');
+  if(pet){
+    rb.textContent = `✨ ${pet.rarity}`;
+    rb.style.background = pet.rarityColor+'22';
+    rb.style.borderColor = pet.rarityColor+'55';
+    rb.style.color = pet.rarityColor;
+  } else {
+    rb.textContent = '🔒 مقفل';
+    rb.style.background='rgba(255,255,255,0.05)';
+    rb.style.borderColor='rgba(255,255,255,0.1)';
+    rb.style.color='rgba(255,255,255,0.3)';
+  }
+ 
+  document.getElementById('pet-level').textContent = pet ? `Lv.${STATE.petLevel||1}` : '—';
+  document.getElementById('pet-xp-disp').textContent = pet ? `${STATE.petXP} XP` : '0 XP';
+  document.getElementById('pet-story').textContent = pet ? pet.story : 'لا تزال صفحته فارغة... ابنِ ستريكاً لتكشف قصته الأسطورية.';
+ 
+  // Gallery
+  const gallery = document.getElementById('pet-gallery');
+  gallery.innerHTML = '';
+  PETS.forEach(p=>{
+    const unlocked = STATE.streak >= p.unlockDays || (STATE.petId && STATE.relapses.length >= 0);
+    const card = document.createElement('div');
+    card.className = 'glass-card pet-stat-card';
+    card.style.textAlign='center';
+    card.innerHTML = `
+      <div style="font-size:40px;margin-bottom:8px;${!unlocked?'filter:grayscale(1);opacity:0.3':''}">${p.emoji}</div>
+      <div style="font-size:13px;font-weight:800;color:${p.rarityColor}">${p.rarity}</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">${p.name}</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">🔓 ${p.unlockDays} يوم</div>
+    `;
+    gallery.appendChild(card);
+  });
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   CALENDAR
+══════════════════════════════════════════════════════════ */
+let calViewMonth = new Date().getMonth();
+let calViewYear = new Date().getFullYear();
+ 
+function calNav(dir){
+  calViewMonth += dir;
+  if(calViewMonth>11){calViewMonth=0;calViewYear++;}
+  if(calViewMonth<0){calViewMonth=11;calViewYear--;}
+  renderCalendar();
+}
+ 
+function renderCalendar(){
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('cal-title').textContent = `${months[calViewMonth]} ${calViewYear}`;
+ 
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const days = ['أح','إث','ثل','أر','خم','جم','سب'];
+  days.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='cal-day-header';
+    el.textContent=d; grid.appendChild(el);
+  });
+ 
+  const first = new Date(calViewYear, calViewMonth, 1).getDay();
+  const daysInMonth = new Date(calViewYear, calViewMonth+1, 0).getDate();
+  const today = new Date();
+ 
+  for(let i=0;i<first;i++){
+    const el=document.createElement('div'); el.className='cal-day other'; grid.appendChild(el);
+  }
+ 
+  let successCount=0;
+  for(let d=1;d<=daysInMonth;d++){
+    const k = `${calViewYear}-${calViewMonth}-${d}`;
+    const status = STATE.checkIns[k];
+    if(status==='success') successCount++;
+    const el=document.createElement('div');
+    el.className='cal-day'+(status==='success'?' success':status==='fail'?' fail':'');
+    const isToday = today.getDate()===d && today.getMonth()===calViewMonth && today.getFullYear()===calViewYear;
+    if(isToday) el.classList.add('today');
+    el.textContent=d;
+    if(status) { const dot=document.createElement('div'); dot.className='dot'; el.appendChild(dot); }
+    grid.appendChild(el);
+  }
+ 
+  const daysPassed = calViewYear===today.getFullYear()&&calViewMonth===today.getMonth() ? today.getDate() : daysInMonth;
+  document.getElementById('month-success').textContent = successCount;
+  document.getElementById('month-rate').textContent = Math.round(successCount/Math.max(daysPassed,1)*100)+'%';
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   STATS PAGE
+══════════════════════════════════════════════════════════ */
+function renderStats(){
+  document.getElementById('stat-best').textContent = STATE.bestStreak;
+  document.getElementById('stat-total').textContent = STATE.totalDays;
+  document.getElementById('stat-xp').textContent = STATE.xp + (STATE.level-1)*100;
+  document.getElementById('stat-relapses').textContent = STATE.relapses.length;
+  document.getElementById('freeze-count').textContent = STATE.freezes||0;
+ 
+  // Ring
+  const pct = Math.min(STATE.streak/30,1);
+  const circ = 364.4;
+  document.getElementById('ring-circle').style.strokeDashoffset = circ-(circ*pct);
+  document.getElementById('ring-pct').textContent = Math.round(pct*100)+'%';
+ 
+  // Achievements grid
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const earned = STATE.achievements.includes(a.id);
+    const card = document.createElement('div');
+    card.className = 'glass-card ach-card'+(earned?'':' locked');
+    card.innerHTML = `
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+      ${earned?`<div class="ach-earned">✅ محقق!</div>`:''}
+    `;
+    grid.appendChild(card);
+  });
+ 
+  // Relapse history
+  const rList = document.getElementById('relapse-list');
+  rList.innerHTML = '';
+  if(!STATE.relapses.length){
+    rList.innerHTML = '<div class="glass-card" style="text-align:center;color:var(--text-muted);padding:20px">لا انتكاسات مسجّلة 💪</div>';
+    return;
+  }
+  [...STATE.relapses].reverse().forEach(r=>{
+    const d = new Date(r.date);
+    const dateStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+    const item = document.createElement('div');
+    item.className = 'glass-card relapse-item';
+    item.innerHTML = `
+      <div class="relapse-dot"></div>
+      <div class="relapse-info">
+        <div class="relapse-date">${dateStr}</div>
+        <div class="relapse-streak">كان ستريكه: ${r.prevStreak} يوم</div>
+        <div class="relapse-note">${r.note}</div>
+      </div>
+    `;
+    rList.appendChild(item);
+  });
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   COUNTDOWN
+══════════════════════════════════════════════════════════ */
+function updateCountdown(){
+  const now = new Date();
+  const midnight = new Date(now); midnight.setHours(24,0,0,0);
+  const diff = midnight-now;
+  const h = Math.floor(diff/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+}
+ 
+/* ══════════════════════════════════════════════════════════
+   RELAPSE PHRASE DETECTION
+   If user types the specific Arabic phrase, trigger relapse
+══════════════════════════════════════════════════════════ */
+// This would be called from chat integration; exposed globally for any input monitoring
+window.checkRelapsePhrase = function(text){
+  const triggers = ['كلت سكر','اكلت سكر','خرا','انتكسة'];
+  if(triggers.some(t=>text.includes(t))){ doRelapse(text); return true; }
+  return false;
+};
+ 
+/* ══════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════ */
+function init(){
+  initBgParticles();
+  window.addEventListener('resize',()=>{
+    bgCanvas.width=window.innerWidth;
+    bgCanvas.height=window.innerHeight;
+    initBgParticles();
+  });
+ 
+  // Show/hide onboarding
+  if(STATE.onboardingDone){
+    document.getElementById('onboarding').style.display='none';
+    updateAll();
+  }
+ 
+  // Countdown tick
+  updateCountdown();
+  setInterval(updateCountdown,1000);
+ 
+  // Pet HP decay (1 per hour simulated by last check-in)
+  if(STATE.petId && STATE.lastCheckIn){
+    const lastDate = STATE.lastCheckIn.split('-').map(Number);
+    const today = new Date();
+    const last = new Date(lastDate[0], lastDate[1], lastDate[2]);
+    const daysMissed = Math.floor((today-last)/(1000*60*60*24));
+    if(daysMissed > 1){
+      STATE.petHp = Math.max(0, (STATE.petHp||100) - daysMissed*20);
+    }
+  }
+ 
+  save(STATE);
+  renderLoop();
+}
+ 
+init();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
